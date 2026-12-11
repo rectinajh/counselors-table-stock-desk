@@ -11,8 +11,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
-    <script type="module" crossorigin src="./assets/index-BPVFuRJA.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-DCxYExqz.css">
+    <script type="module" crossorigin src="./assets/index-DH2uFQAj.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Do9ix95b.css">
   </head>
   <body>
     <div class="bg" aria-hidden="true"></div>
@@ -39,6 +39,11 @@
         <p class="meta hero-hint">
           Judges: zero wallet needed for the verified loop. Optional wallet: mint, lock desk fees, route advisor fee.
         </p>
+        <ol class="how-run" aria-label="How to run">
+          <li><strong>Replay verified demo</strong> — full Sepolia loop, no wallet</li>
+          <li><strong>Play match (local)</strong> — watch Targaryen rook take Stark king</li>
+          <li><strong>Optional wallet</strong> — Connect → Mint → Desk → Route advisor fee</li>
+        </ol>
       </header>
 
       <nav class="steps" id="steps" aria-label="Demo steps">
@@ -60,6 +65,22 @@
           <div id="board" class="board-mount"></div>
           <div id="board-status" class="board-status" aria-live="polite"></div>
           <p id="board-narrative" class="board-narrative"></p>
+          <div class="piece-legend" aria-label="Piece legend">
+            <p class="piece-legend-title">Pieces · Xiangqi letters</p>
+            <ul class="piece-keys">
+              <li><abbr title="King">K</abbr> King</li>
+              <li><abbr title="Guard">G</abbr> Guard</li>
+              <li><abbr title="Bishop">B</abbr> Bishop</li>
+              <li><abbr title="Knight">N</abbr> Knight</li>
+              <li><abbr title="Rook">R</abbr> Rook</li>
+              <li><abbr title="Cannon">C</abbr> Cannon</li>
+              <li><abbr title="Pawn">P</abbr> Pawn</li>
+            </ul>
+            <p class="meta piece-note">
+              Badges <b>S / L / T</b> = Stark / Lannister / Targaryen.
+              Demo script: Targaryen <b>R</b> takes Stark <b>K</b> → FirstEliminated = Stark (board only, not ticker).
+            </p>
+          </div>
           <div class="row">
             <button type="button" id="btn-play-board" class="ghost">Play match (local)</button>
           </div>
