@@ -1,22 +1,23 @@
 /**
- * Off-chain Ice & Fire board — Counselor's Table circular Sanren map
- * (BoardFace SVG: Stark / Lannister / Targaryen — not Wei/Shu/Wu).
+ * Off-chain Ice & Fire board — Counselor's Table circular Sanren map.
+ * Face is inlined SVG (BoardFace) so the grid always paints; pieces use official node XY.
  */
 
 import setup from './sanren-pieces.json'
+import { BOARD_FACE } from './boardFace.js'
 
 const HOUSES = ['Stark', 'Lannister', 'Targaryen']
 const SEAT_INK = ['#c22a2f', '#1e2422', '#1f8a4c']
 const FACE = 'Georgia, "Times New Roman", "Noto Serif", serif'
 const PIECE_R = setup.pieceR * 1.08
 
-/** Tight crop around the rim + house labels (no white square padding). */
+/** Tight crop around rim + house labels */
 const VB = (() => {
   const [x, y, w, h] = setup.vb
-  const l = 0.07
-  const r = 0.07
-  const t = 0.05
-  const b = 0.06
+  const l = 0.068
+  const r = 0.068
+  const t = 0.045
+  const b = 0.055
   return [x + w * l, y + h * t, w * (1 - l - r), h * (1 - t - b)]
 })()
 
@@ -40,7 +41,6 @@ export function mountBoard(container, narrative, statusRow) {
   statuses = ['alive', 'alive', 'alive']
   highlight = null
   render()
-  renderStatus()
   setNarrative('Board off-chain · circular three-house chess (Stark · Lannister · Targaryen). Settlement never follows stock price.')
 }
 
@@ -80,8 +80,6 @@ function pieceGroup(p) {
 function render() {
   if (!root) return
   const [vx, vy, vw, vh] = VB
-  // BoardFace native coords: circle centered at 0, rim ~610.7; SVG file viewBox -720..720
-  const face = 720
   root.innerHTML = `
     <svg class="board-svg" viewBox="${vx} ${vy} ${vw} ${vh}" role="img" aria-label="Ice and Fire circular three-house board">
       <defs>
@@ -90,23 +88,15 @@ function render() {
           <stop offset="55%" stop-color="#f0e0c0"/>
           <stop offset="100%" stop-color="#d4b480"/>
         </radialGradient>
-        <clipPath id="boardClip">
-          <circle cx="0" cy="0" r="620"/>
-        </clipPath>
       </defs>
-      <circle cx="0" cy="0" r="622" fill="#14110e"/>
-      <image href="./board/icefire-circle.svg"
-        x="${-face}" y="${-face}" width="${face * 2}" height="${face * 2}"
-        preserveAspectRatio="xMidYMid meet" clip-path="url(#boardClip)"/>
+      ${BOARD_FACE}
       ${highlight ? `
         <line x1="${highlight.x1}" y1="${highlight.y1}" x2="${highlight.x2}" y2="${highlight.y2}"
           stroke="#c0392b" stroke-width="8" stroke-opacity="0.88" stroke-dasharray="18 12"/>
         <circle cx="${highlight.x2}" cy="${highlight.y2}" r="${PIECE_R + 12}"
           fill="rgba(192,57,43,0.16)" stroke="#c0392b" stroke-width="5"/>
       ` : ''}
-      <g clip-path="url(#boardClip)">
-        ${pieces.map(pieceGroup).join('')}
-      </g>
+      ${pieces.map(pieceGroup).join('')}
     </svg>
   `
   renderStatus()

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-720 -720 1440 1440" width="1440" height="1440">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-720 -720 1440 1440">
 <g class="board-face-g" aria-hidden="true">
       <defs>
         <radialGradient id="boardPaper" cx="50%" cy="46%" r="62%">
@@ -8,11 +8,11 @@
           <stop offset="100%" stop-color="#e8dcc8" />
         </radialGradient>
         <clipPath id="boardCircleClip">
-          <circle cx="0" cy="0" r=614.7 />
+          <circle cx="0" cy="0" r="614.7" />
         </clipPath>
       </defs>
       
-      <circle cx="0" cy="0" r=612.7 fill="url(#boardPaper)" stroke="none" />
+      <circle cx="0" cy="0" r="612.7" fill="url(#boardPaper)" stroke="none" />
       <g clip-path="url(#boardCircleClip)">
       
       <g fill="none" stroke="#cf3a72" stroke-width="3.6" stroke-linecap="square" stroke-linejoin="miter" opacity="0.95">
@@ -65,7 +65,7 @@
         <polyline points="494.5,358.5 405.4,234.1 343.7,100.7" />
         <polyline points="557.7,249.0 405.4,234.1 259.0,247.3" />
       </g>
-      <circle cx="0" cy="0" r=610.7 fill="none" stroke="#cf3a72" stroke-width="6" />
+      <circle cx="0" cy="0" r="610.7" fill="none" stroke="#cf3a72" stroke-width="6" />
       <g font-family="Georgia, Times New Roman, Noto Serif, serif" font-weight="700" text-anchor="middle" dominant-baseline="central">
         <text x="300" y="-170" fill="#d4416f" font-size="28" opacity="0.7">TRIDENT</text>
         <text x="-360" y="-170" fill="#d4416f" font-size="28" opacity="0.7">WALL</text>
