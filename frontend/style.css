@@ -113,8 +113,9 @@ h1 {
   width: 100%;
   height: auto;
   display: block;
-  max-height: 460px;
+  max-height: min(520px, 92vw);
   overflow: visible;
+  background: radial-gradient(circle at 50% 46%, #1a1510 0%, transparent 70%);
 }
 .board-narrative {
   min-height: 2.6em;
