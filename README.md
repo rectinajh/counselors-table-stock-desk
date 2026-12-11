@@ -13,6 +13,7 @@ Settlement follows the **board result only** — never stock price moves. Unlike
 ## Demo
 
 - Live UI: https://rectinajh.github.io/counselors-table-stock-desk/
+- **Judge path:** open the page → **Replay verified demo** (no deployer wallet). Optional: connect any wallet to mint / lock desk / route advisor fee.
 - Evidence: [`docs/evidence.json`](docs/evidence.json)
 - Network: **Base Sepolia** (`84532`)
 
@@ -30,7 +31,7 @@ forge test
 forge script script/Deploy.s.sol:Deploy --rpc-url $BASE_SEPOLIA_RPC --broadcast --private-key $PK
 
 cd frontend && npm i && npm run build
-# Pages serves frontend/dist from gh-pages / docs — see workflow
+# Sync dist → docs/ for GitHub Pages (workflow uploads docs/)
 ```
 
 ## Houses

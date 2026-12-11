@@ -4,11 +4,15 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Counselor's Table — Stock Desk (Base)</title>
+    <meta
+      name="description"
+      content="Board-settled spectator markets in tokenized stock on Base. Same stock for prize pool and desk fees — never the ticker."
+    />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet" />
-    <script type="module" crossorigin src="./assets/index-YK0Fan0G.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-WU6QFHke.css">
+    <script type="module" crossorigin src="./assets/index-D6ZnB40c.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CDKUwZcP.css">
   </head>
   <body>
     <div class="bg"></div>
@@ -19,6 +23,21 @@
         <p class="lede">
           Stark, Lannister, and Targaryen play off-chain. Spectators lock one tokenized stock into the prize pool;
           the same stock locks table fees. Settlement follows the board — never the ticker.
+        </p>
+        <ul class="innovations" aria-label="Innovation highlights">
+          <li><strong>Board-settled</strong> prediction market — oracle follows the match, not price</li>
+          <li><strong>Same stock, dual use</strong> — spectator pot + desk escrow collateral</li>
+          <li><strong>Swap-ready stake</strong> — MockStock stands in for any Base tokenized equity</li>
+        </ul>
+        <p class="contrast">
+          Unlike ticker-as-team markets: houses are match participants; the stock token is only stake currency.
+        </p>
+        <div class="row hero-cta">
+          <button type="button" id="btn-replay">Replay verified demo</button>
+          <button type="button" id="btn-connect-hero" class="ghost">Connect wallet</button>
+        </div>
+        <p class="meta hero-hint">
+          Judges: zero wallet needed for the verified loop. Optional wallet: mint, lock desk fees, route advisor fee.
         </p>
       </header>
 
@@ -36,7 +55,7 @@
         <section class="panel board-panel">
           <div class="board-head">
             <h2>Ice &amp; Fire board</h2>
-            <p class="meta">Ice &amp; Fire circular board · Stark / Lannister / Targaryen · K G B N R C P</p>
+            <p class="meta">Off-chain circular three-house chess · settlement never follows stock price</p>
           </div>
           <div id="board" class="board-mount"></div>
           <div id="board-status" class="board-status" aria-live="polite"></div>
@@ -48,10 +67,11 @@
 
         <section class="panel action-panel">
           <h2 id="step-title">1 · Connect wallet</h2>
-          <p class="meta" id="step-desc">Switch to Base Sepolia and connect MetaMask.</p>
-          <p class="meta" id="network-line">Chain 84532 · deployer can Run full demo</p>
+          <p class="meta" id="step-desc">Or skip wallet and use Replay verified demo above.</p>
+          <p class="meta" id="network-line">Chain 84532 · verified txs in evidence.json</p>
           <div class="row">
             <button type="button" id="btn-primary">Connect MetaMask</button>
+            <button type="button" id="btn-advisor" class="ghost" disabled>Route advisor fee</button>
             <button type="button" id="btn-full" class="ghost" disabled>Run full demo</button>
           </div>
           <p class="addr" id="addr"></p>
@@ -63,12 +83,12 @@
       <section class="grid status-grid">
         <article class="panel">
           <h2>Spectator pool</h2>
-          <p class="meta">FirstEliminated · same mSTOCK</p>
+          <p class="meta">FirstEliminated · same mSTOCK · board decides winners</p>
           <pre id="pool-info" class="log"></pre>
         </article>
         <article class="panel">
           <h2>Desk escrow</h2>
-          <p class="meta">Table fees in the same stock · lock only (no EIP-712 in browser)</p>
+          <p class="meta">Table fees in the same stock · lock demo (EIP-712 settle is oracle-side)</p>
           <pre id="desk-info" class="log"></pre>
         </article>
       </section>
@@ -76,7 +96,7 @@
       <section class="panel">
         <h2>Contracts</h2>
         <pre id="addrs" class="log"></pre>
-        <p class="meta">Evidence: <a href="./evidence.json">evidence.json</a></p>
+        <p class="meta">Evidence: <a href="./evidence.json">evidence.json</a> · Base Sepolia verified loop</p>
       </section>
     </main>
   </body>

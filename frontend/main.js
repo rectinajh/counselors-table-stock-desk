@@ -2,6 +2,7 @@ import { BrowserProvider, Contract, id, parseEther, formatEther } from 'ethers'
 import { mountBoard, playMatch, markEliminated, setNarrative } from './board.js'
 
 const HOUSES = ['Stark', 'Lannister', 'Targaryen']
+const TX = (hash) => `https://sepolia.basescan.org/tx/${hash}`
 
 const stockAbi = [
   'function mint(address to,uint256 amount)',
@@ -25,44 +26,10 @@ const deskAbi = [
   'function tables(bytes32) view returns (uint256 stake,uint256 autoLimit,uint16 commissionBps,address commissionRecipient,uint8 depositCount,uint8 status,address winner,uint8 reason,bytes32 boardHash,uint256 commissionAmount)',
   'function owner() view returns (address)',
 ]
-
-const STEPS = {
-  1: {
-    title: '1 · Connect wallet',
-    desc: 'Switch to Base Sepolia and connect MetaMask.',
-    cta: 'Connect MetaMask',
-  },
-  2: {
-    title: '2 · Mint demo stock',
-    desc: 'Mint mSTOCK — one tokenized stock as stake currency for pool and desk.',
-    cta: 'Mint 1000 mSTOCK',
-  },
-  3: {
-    title: '3 · Lock desk fees',
-    desc: 'Open a three-seat table and deposit the same stock for all seats (solo demo).',
-    cta: 'Open desk + deposit ×3',
-  },
-  4: {
-    title: '4 · Open spectator pool',
-    desc: 'Open FirstEliminated market (fresh poolId each run). Owner wallet required.',
-    cta: 'Open pool',
-  },
-  5: {
-    title: '5 · Place spectator bets',
-    desc: 'Bet mSTOCK on Stark and Lannister (who falls first).',
-    cta: 'Bet Stark + Lannister',
-  },
-  6: {
-    title: '6 · Play board → settle',
-    desc: 'Replay the off-chain match, then oracle settles FirstEliminated = Stark.',
-    cta: 'Play board + settle',
-  },
-  7: {
-    title: '7 · Claim winnings',
-    desc: 'Winners claim pro-rata share of the pot in mSTOCK.',
-    cta: 'Claim',
-  },
-}
+const routerAbi = [
+  'function routeFee(address to,uint256 amount,bytes32 note)',
+  'function stock() view returns (address)',
+]
 
 const errEl = document.getElementById('err')
 const addrEl = document.getElementById('addr')
@@ -72,17 +39,23 @@ const deskInfoEl = document.getElementById('desk-info')
 const progressEl = document.getElementById('progress')
 const stepTitle = document.getElementById('step-title')
 const stepDesc = document.getElementById('step-desc')
+const networkLine = document.getElementById('network-line')
 const btnPrimary = document.getElementById('btn-primary')
 const btnFull = document.getElementById('btn-full')
+const btnAdvisor = document.getElementById('btn-advisor')
+const btnReplay = document.getElementById('btn-replay')
+const btnConnectHero = document.getElementById('btn-connect-hero')
 
 let addresses
-let provider, signer, stock, pool, desk
+let evidence
+let provider, signer, stock, pool, desk, router
 let me = ''
 let isOwner = false
 let step = 1
 let poolId = id(`demo-${Date.now()}`)
 let tableId = id(`table-${Date.now()}`)
 let busy = false
+let replayMode = false
 const txLog = []
 
 mountBoard(
@@ -98,7 +71,70 @@ function showErr(e) {
 
 function log(line) {
   txLog.push(line)
-  progressEl.textContent = txLog.slice(-12).join('\n')
+  progressEl.textContent = txLog.slice(-14).join('\n')
+}
+
+function clearLog() {
+  txLog.length = 0
+  progressEl.textContent = ''
+}
+
+function sleep(ms) {
+  return new Promise((r) => setTimeout(r, ms))
+}
+
+function flow() {
+  return evidence?.demoFlow || {}
+}
+
+function stepMeta(n) {
+  const owner = isOwner && !replayMode
+  const base = {
+    1: {
+      title: '1 · Connect wallet',
+      desc: 'Optional. Or use Replay verified demo — zero wallet, full Sepolia proof.',
+      cta: 'Connect MetaMask',
+    },
+    2: {
+      title: '2 · Mint demo stock',
+      desc: 'Mint mSTOCK — stand-in for any Base tokenized stock used as stake currency.',
+      cta: 'Mint 1000 mSTOCK',
+    },
+    3: {
+      title: '3 · Lock desk fees',
+      desc: 'Open a three-seat table and deposit the same stock. Then optionally Route advisor fee.',
+      cta: 'Open desk + deposit ×3',
+    },
+    4: {
+      title: '4 · Open spectator pool',
+      desc: owner
+        ? 'Open FirstEliminated market (fresh poolId each run).'
+        : 'Verified on Sepolia by oracle — show evidence (cannot open new pools without owner).',
+      cta: owner ? 'Open pool' : 'Show pool evidence',
+    },
+    5: {
+      title: '5 · Place spectator bets',
+      desc: owner
+        ? 'Bet mSTOCK on Stark and Lannister (who falls first).'
+        : 'Verified bets locked mSTOCK into the pool — show BaseScan links.',
+      cta: owner ? 'Bet Stark + Lannister' : 'Show bets evidence',
+    },
+    6: {
+      title: '6 · Play board → settle',
+      desc: owner
+        ? 'Replay the off-chain match, then oracle settles FirstEliminated = Stark.'
+        : 'Board result settles the market — not the ticker. Replay match + verified settle tx.',
+      cta: owner ? 'Play board + settle' : 'Replay board + settle evidence',
+    },
+    7: {
+      title: '7 · Claim winnings',
+      desc: owner
+        ? 'Winners claim pro-rata share of the pot in mSTOCK.'
+        : 'Verified claim paid spectators in mSTOCK. FirstEliminated = Stark · not price.',
+      cta: owner ? 'Claim' : 'Show claim evidence',
+    },
+  }
+  return base[n]
 }
 
 function setStep(n) {
@@ -108,25 +144,63 @@ function setStep(n) {
     el.classList.toggle('is-active', s === step)
     el.classList.toggle('is-done', s < step)
   })
-  const meta = STEPS[step]
+  const meta = stepMeta(step)
   stepTitle.textContent = meta.title
   stepDesc.textContent = meta.desc
   btnPrimary.textContent = meta.cta
-  btnPrimary.disabled = busy || (step > 1 && !signer)
-  updateFullBtn()
+  if (step === 1) {
+    btnPrimary.disabled = busy
+  } else if (step >= 4 && !isOwner) {
+    btnPrimary.disabled = busy || !evidence
+  } else {
+    btnPrimary.disabled = busy || !signer
+  }
+  updateSideBtns()
 }
 
-function updateFullBtn() {
+function updateSideBtns() {
+  btnAdvisor.disabled = busy || !signer
   btnFull.disabled = busy || !signer || !isOwner
   btnFull.title = isOwner
     ? 'Runs mint → desk → pool → bets → board settle → claim'
-    : 'Connect the deployer/oracle wallet to run the full on-chain demo'
+    : 'Needs deployer/oracle. Use Replay verified demo instead.'
+  btnReplay.disabled = busy || !evidence
+  if (networkLine) {
+    networkLine.textContent = isOwner
+      ? 'Chain 84532 · deployer/oracle connected — live full demo available'
+      : 'Chain 84532 · verified txs in evidence.json · Replay needs no wallet'
+  }
+}
+
+function showVerifiedPanels() {
+  const f = flow()
+  poolInfoEl.textContent = [
+    'Verified on Sepolia (evidence.json)',
+    'kind: FirstEliminated  status: Settled',
+    'winningHouse: Stark (FirstEliminated)',
+    `openPool: ${TX(f.openPool)}`,
+    `betStark: ${TX(f.betStark)}`,
+    `betLannister: ${TX(f.betLannister)}`,
+    `settle: ${TX(f.settle)}`,
+    `claim: ${TX(f.claim)}`,
+  ].join('\n')
+  deskInfoEl.textContent = [
+    'Verified desk lock (same mSTOCK)',
+    `openTable: ${TX(f.openTable)}`,
+    ...(f.deposits || []).map((h, i) => `deposit[${i}]: ${TX(h)}`),
+  ].join('\n')
 }
 
 async function loadAddresses() {
   const res = await fetch('./addresses.json')
   addresses = await res.json()
   addrsEl.textContent = JSON.stringify(addresses, null, 2)
+}
+
+async function loadEvidence() {
+  const res = await fetch('./evidence.json')
+  evidence = await res.json()
+  log('Loaded evidence.json — Replay verified demo ready')
 }
 
 async function ensureChain() {
@@ -163,9 +237,11 @@ async function connect() {
   stock = new Contract(addresses.MockStock, stockAbi, signer)
   pool = new Contract(addresses.SpectatorPool, poolAbi, signer)
   desk = new Contract(addresses.DeskEscrow, deskAbi, signer)
+  router = new Contract(addresses.AdvisorStockRouter, routerAbi, signer)
   const owner = await pool.owner()
   const oracle = await pool.oracle()
   isOwner = me.toLowerCase() === owner.toLowerCase() || me.toLowerCase() === oracle.toLowerCase()
+  replayMode = false
   log(`connected ${me.slice(0, 10)}… owner=${isOwner}`)
   await refresh()
   setStep(Math.max(step, 2))
@@ -173,8 +249,11 @@ async function connect() {
 
 async function refresh() {
   if (!pool) {
-    poolInfoEl.textContent = '(connect wallet)'
-    deskInfoEl.textContent = '(connect wallet)'
+    if (evidence) showVerifiedPanels()
+    else {
+      poolInfoEl.textContent = '(replay or connect)'
+      deskInfoEl.textContent = '(replay or connect)'
+    }
     return
   }
   try {
@@ -190,7 +269,7 @@ async function refresh() {
     ].join('\n')
     if (status === 1 && wh < 3) markEliminated(wh)
   } catch {
-    poolInfoEl.textContent = `poolId: ${poolId}\n(not opened yet)`
+    poolInfoEl.textContent = `poolId: ${poolId}\n(not opened yet — use Replay for verified pool)`
   }
   try {
     const seats = await desk.tableSeats(tableId)
@@ -211,7 +290,7 @@ async function refresh() {
 async function waitTx(tx, label) {
   log(`${label}… ${tx.hash.slice(0, 12)}…`)
   await tx.wait()
-  log(`✓ ${label}  https://sepolia.basescan.org/tx/${tx.hash}`)
+  log(`✓ ${label}  ${TX(tx.hash)}`)
   return tx.hash
 }
 
@@ -234,6 +313,18 @@ async function doDesk() {
   }
   await refresh()
   setStep(4)
+  log('Desk locked in same mSTOCK. Optional: Route advisor fee.')
+}
+
+async function doAdvisorRoute() {
+  if (!router || !stock) throw new Error('Connect wallet first')
+  const amount = parseEther('1')
+  const note = id('advisor-fee-demo')
+  const a = await stock.approve(addresses.AdvisorStockRouter, amount)
+  await waitTx(a, 'approve advisor router')
+  const tx = await router.routeFee(me, amount, note)
+  await waitTx(tx, 'routeFee (advisor → stock)')
+  log('AdvisorStockRouter: thin fee route — not the Agentic pitch.')
 }
 
 async function doOpenPool() {
@@ -275,20 +366,109 @@ async function doClaim() {
   log('Demo complete.')
 }
 
+function showEvidenceStep(n) {
+  const f = flow()
+  showVerifiedPanels()
+  if (n === 4) {
+    log(`✓ openPool (verified)  ${TX(f.openPool)}`)
+    log('FirstEliminated market — oracle-owned open, already on Sepolia.')
+  } else if (n === 5) {
+    log(`✓ approvePool  ${TX(f.approvePool)}`)
+    log(`✓ betStark 10 mSTOCK  ${TX(f.betStark)}`)
+    log(`✓ betLannister 5 mSTOCK  ${TX(f.betLannister)}`)
+  } else if (n === 7) {
+    log(`✓ claim  ${TX(f.claim)}`)
+    log('FirstEliminated = Stark · paid in mSTOCK · not price.')
+    log('Verified loop complete · ./evidence.json')
+    setNarrative('Claimed on-chain. Same stock token paid spectators — board decided the market, not price.')
+  }
+}
+
+async function showBoardSettleEvidence() {
+  const f = flow()
+  setNarrative('Playing off-chain match… board decides settlement.')
+  const { winningHouse } = await playMatch()
+  markEliminated(winningHouse)
+  log(`✓ settle FirstEliminated=${HOUSES[winningHouse]}  ${TX(f.settle)}`)
+  log('Settlement follows the board — never the ticker.')
+  setNarrative(`FirstEliminated = ${HOUSES[winningHouse]} · paid in mSTOCK · not price.`)
+  showVerifiedPanels()
+}
+
+async function runEvidenceStep(n) {
+  if (n === 4 || n === 5 || n === 7) {
+    showEvidenceStep(n)
+    if (n < 7) setStep(n + 1)
+  } else if (n === 6) {
+    await showBoardSettleEvidence()
+    setStep(7)
+  }
+}
+
+async function runReplay() {
+  if (!evidence) throw new Error('evidence.json not loaded')
+  replayMode = true
+  isOwner = false
+  clearLog()
+  errEl.textContent = ''
+  log('Replay verified demo — Base Sepolia evidence (no wallet)')
+  log(`Track: ${evidence.track}`)
+  log(evidence.notes || 'Board settles the market — never stock price.')
+
+  setStep(1)
+  await sleep(400)
+  log('1 · Connect skipped — using verified oracle txs')
+
+  setStep(2)
+  await sleep(350)
+  log('2 · Mint — MockStock stands in for Base tokenized equity')
+
+  setStep(3)
+  await sleep(350)
+  const f = flow()
+  log(`✓ openTable  ${TX(f.openTable)}`)
+  for (let i = 0; i < (f.deposits || []).length; i++) {
+    log(`✓ deposit seat ${i}  ${TX(f.deposits[i])}`)
+  }
+  log('Same mSTOCK locks desk fees.')
+
+  setStep(4)
+  await sleep(400)
+  showEvidenceStep(4)
+
+  setStep(5)
+  await sleep(400)
+  showEvidenceStep(5)
+
+  setStep(6)
+  await showBoardSettleEvidence()
+
+  setStep(7)
+  await sleep(300)
+  showEvidenceStep(7)
+  showVerifiedPanels()
+}
+
 async function runStep() {
   if (busy) return
   busy = true
   errEl.textContent = ''
-  updateFullBtn()
+  updateSideBtns()
   btnPrimary.disabled = true
   try {
     if (step === 1) await connect()
     else if (step === 2) await doMint()
     else if (step === 3) await doDesk()
-    else if (step === 4) await doOpenPool()
-    else if (step === 5) await doBets()
-    else if (step === 6) await doBoardAndSettle()
-    else if (step === 7) await doClaim()
+    else if (step >= 4 && step <= 7) {
+      if (isOwner && !replayMode) {
+        if (step === 4) await doOpenPool()
+        else if (step === 5) await doBets()
+        else if (step === 6) await doBoardAndSettle()
+        else if (step === 7) await doClaim()
+      } else {
+        await runEvidenceStep(step)
+      }
+    }
   } catch (e) {
     showErr(e)
   } finally {
@@ -301,8 +481,9 @@ async function runFullDemo() {
   if (busy || !isOwner) return
   busy = true
   errEl.textContent = ''
+  replayMode = false
   btnPrimary.disabled = true
-  updateFullBtn()
+  updateSideBtns()
   try {
     if (!signer) await connect()
     setStep(2)
@@ -322,6 +503,39 @@ async function runFullDemo() {
 
 btnPrimary.onclick = () => runStep()
 btnFull.onclick = () => runFullDemo()
+btnAdvisor.onclick = async () => {
+  if (busy || !signer) return
+  busy = true
+  errEl.textContent = ''
+  updateSideBtns()
+  try {
+    await doAdvisorRoute()
+  } catch (e) {
+    showErr(e)
+  } finally {
+    busy = false
+    setStep(step)
+  }
+}
+btnReplay.onclick = async () => {
+  if (busy) return
+  busy = true
+  errEl.textContent = ''
+  updateSideBtns()
+  btnPrimary.disabled = true
+  try {
+    await runReplay()
+  } catch (e) {
+    showErr(e)
+  } finally {
+    busy = false
+    setStep(step)
+  }
+}
+btnConnectHero.onclick = () => {
+  setStep(1)
+  runStep()
+}
 document.getElementById('btn-play-board').onclick = () => {
   playMatch().catch(showErr)
 }
@@ -333,6 +547,9 @@ document.querySelectorAll('.step').forEach((el) => {
   }
 })
 
-loadAddresses()
-  .then(() => setStep(1))
+Promise.all([loadAddresses(), loadEvidence()])
+  .then(() => {
+    showVerifiedPanels()
+    setStep(1)
+  })
   .catch(showErr)

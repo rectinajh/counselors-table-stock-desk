@@ -10,12 +10,18 @@ export default defineConfig({
   },
   plugins: [
     {
-      name: 'copy-evidence',
+      name: 'copy-json-assets',
       closeBundle() {
-        const src = resolve(__dirname, '../docs/evidence.json')
         const destDir = resolve(__dirname, 'dist')
         if (!existsSync(destDir)) mkdirSync(destDir, { recursive: true })
-        copyFileSync(src, resolve(destDir, 'evidence.json'))
+        const evidenceSrc = resolve(__dirname, '../docs/evidence.json')
+        if (existsSync(evidenceSrc)) {
+          copyFileSync(evidenceSrc, resolve(destDir, 'evidence.json'))
+        }
+        const addrSrc = resolve(__dirname, 'addresses.json')
+        if (existsSync(addrSrc)) {
+          copyFileSync(addrSrc, resolve(destDir, 'addresses.json'))
+        }
       },
     },
   ],

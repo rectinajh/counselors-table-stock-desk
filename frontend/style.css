@@ -43,7 +43,43 @@ h1 {
   line-height: 1.1;
   margin: 0 0 0.75rem;
 }
-.lede { max-width: 42rem; line-height: 1.55; opacity: 0.9; margin: 0; }
+.lede { max-width: 42rem; line-height: 1.55; opacity: 0.9; margin: 0 0 1rem; }
+
+.innovations {
+  list-style: none;
+  margin: 0 0 0.85rem;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  max-width: 48rem;
+}
+.innovations li {
+  font-size: 0.82rem;
+  line-height: 1.35;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.28);
+  color: rgba(232, 223, 208, 0.92);
+  max-width: 100%;
+}
+.innovations strong {
+  color: var(--gold);
+  font-weight: 600;
+  margin-right: 0.25rem;
+}
+.contrast {
+  max-width: 42rem;
+  margin: 0 0 1rem;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: rgba(158, 200, 232, 0.92);
+  border-left: 2px solid var(--ice);
+  padding-left: 0.75rem;
+}
+.hero-cta { margin: 0 0 0.35rem; }
+.hero-hint { margin: 0 0 0.25rem; }
 
 .steps {
   display: flex;
