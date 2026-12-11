@@ -112,7 +112,7 @@ h1 {
   width: 100%;
   height: auto;
   display: block;
-  max-height: 360px;
+  max-height: 420px;
 }
 .board-narrative {
   min-height: 2.6em;
@@ -121,19 +121,15 @@ h1 {
   opacity: 0.9;
   margin: 0.25rem 0 0.5rem;
 }
-.camp.is-check .camp-ring {
-  stroke-opacity: 1;
-  stroke-width: 3;
-  animation: pulse 1s ease-in-out infinite;
+.piece-check {
+  animation: piecePulse 0.9s ease-in-out infinite;
 }
-.camp.is-eliminated {
-  opacity: 0.35;
-  filter: grayscale(0.7);
+.camp-badge[data-status="eliminated"] rect {
+  stroke: #f0a0a0;
 }
-.camp.is-eliminated .camp-status { fill: #f0a0a0; }
-@keyframes pulse {
-  0%, 100% { stroke-opacity: 0.5; }
-  50% { stroke-opacity: 1; }
+@keyframes piecePulse {
+  0%, 100% { filter: drop-shadow(0 0 0 transparent); }
+  50% { filter: drop-shadow(0 0 6px rgba(192, 57, 43, 0.85)); }
 }
 
 .status-grid {

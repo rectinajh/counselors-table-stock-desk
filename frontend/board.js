@@ -1,114 +1,286 @@
-/** Off-chain Ice & Fire triangle board map + scripted elimination replay. */
+/**
+ * Off-chain Ice & Fire triangular chess map (visual demo — not a full rules engine).
+ * Lattice + wooden piece discs with house ink; scripted Stark-first elimination.
+ */
+
+const W = 420
+const H = 400
+const FACE = 'Georgia, "Cormorant Garamond", "Times New Roman", serif'
 
 const HOUSES = [
-  { id: 0, name: 'Stark', short: 'S', color: '#7a9bb0' },
-  { id: 1, name: 'Lannister', short: 'L', color: '#c9a227' },
-  { id: 2, name: 'Targaryen', short: 'T', color: '#c45c26' },
+  { id: 0, name: 'Stark', ink: '#2a4a62', rim: '#7a9bb0' },
+  { id: 1, name: 'Lannister', ink: '#7a1810', rim: '#c9a227' },
+  { id: 2, name: 'Targaryen', ink: '#6b1a12', rim: '#c45c26' },
 ]
 
-/** Equilateral-ish triangle camps: top Stark, bottom-left Lannister, bottom-right Targaryen */
-const CAMPS = [
-  { cx: 200, cy: 72 },
-  { cx: 78, cy: 248 },
-  { cx: 322, cy: 248 },
+/** Equilateral triangle vertices: top, BL, BR */
+const V = [
+  { x: 210, y: 36 },
+  { x: 36, y: 360 },
+  { x: 384, y: 360 },
 ]
+
+/** Barycentric → canvas */
+function bary(a, b, c) {
+  return {
+    x: a * V[0].x + b * V[1].x + c * V[2].x,
+    y: a * V[0].y + b * V[1].y + c * V[2].y,
+  }
+}
+
+/** Build triangular lattice nodes (rows 0..N). */
+function buildLattice(n = 6) {
+  const nodes = []
+  for (let i = 0; i <= n; i++) {
+    for (let j = 0; j <= n - i; j++) {
+      const k = n - i - j
+      const a = i / n
+      const b = j / n
+      const c = k / n
+      nodes.push({ id: nodes.length, i, j, k, ...bary(a, b, c) })
+    }
+  }
+  return nodes
+}
+
+const LATTICE = buildLattice(6)
+
+/** Starting pieces: nodeId → { house, label } */
+function initialPieces() {
+  // Corner camps on n=6 lattice:
+  // Stark (top): high i — nodes near V0
+  // Lannister (BL): high j
+  // Targaryen (BR): high k
+  const find = (i, j, k) => LATTICE.find((n) => n.i === i && n.j === j && n.k === k).id
+  return new Map([
+    // Stark camp
+    [find(6, 0, 0), { house: 0, label: 'K' }],
+    [find(5, 1, 0), { house: 0, label: 'R' }],
+    [find(5, 0, 1), { house: 0, label: 'R' }],
+    [find(4, 1, 1), { house: 0, label: 'N' }],
+    [find(4, 2, 0), { house: 0, label: 'P' }],
+    [find(4, 0, 2), { house: 0, label: 'P' }],
+    // Lannister
+    [find(0, 6, 0), { house: 1, label: 'K' }],
+    [find(1, 5, 0), { house: 1, label: 'R' }],
+    [find(0, 5, 1), { house: 1, label: 'R' }],
+    [find(1, 4, 1), { house: 1, label: 'N' }],
+    [find(2, 4, 0), { house: 1, label: 'P' }],
+    [find(0, 4, 2), { house: 1, label: 'P' }],
+    // Targaryen
+    [find(0, 0, 6), { house: 2, label: 'K' }],
+    [find(1, 0, 5), { house: 2, label: 'R' }],
+    [find(0, 1, 5), { house: 2, label: 'R' }],
+    [find(1, 1, 4), { house: 2, label: 'N' }],
+    [find(2, 0, 4), { house: 2, label: 'P' }],
+    [find(0, 2, 4), { house: 2, label: 'P' }],
+  ])
+}
 
 let root
 let narrativeEl
+let pieces = initialPieces()
+let statuses = ['alive', 'alive', 'alive']
+let highlight = null // { from, to } node ids
 let playing = false
 
 export function mountBoard(container, narrative) {
   root = container
   narrativeEl = narrative
-  root.innerHTML = `
-    <svg class="board-svg" viewBox="0 0 400 320" role="img" aria-label="Three-house Ice and Fire board">
-      <defs>
-        <linearGradient id="tableFill" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#1a2830"/>
-          <stop offset="50%" stop-color="#241810"/>
-          <stop offset="100%" stop-color="#1c1418"/>
-        </linearGradient>
-        <filter id="softGlow" x="-40%" y="-40%" width="180%" height="180%">
-          <feGaussianBlur stdDeviation="3" result="b"/>
-          <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-        </filter>
-      </defs>
-      <polygon class="table-face" points="200,28 48,292 352,292" fill="url(#tableFill)" stroke="rgba(232,223,208,0.28)" stroke-width="2"/>
-      <line x1="200" y1="28" x2="200" y2="200" stroke="rgba(232,223,208,0.12)" stroke-width="1"/>
-      <line x1="48" y1="292" x2="200" y2="200" stroke="rgba(232,223,208,0.12)" stroke-width="1"/>
-      <line x1="352" y1="292" x2="200" y2="200" stroke="rgba(232,223,208,0.12)" stroke-width="1"/>
-      <circle cx="200" cy="200" r="10" fill="rgba(232,223,208,0.08)" stroke="rgba(232,223,208,0.2)"/>
-      ${HOUSES.map((h, i) => campGroup(h, CAMPS[i])).join('')}
-    </svg>
-  `
-  setStatuses(['alive', 'alive', 'alive'])
-  setNarrative('Board off-chain · three houses at one table. Settlement never follows stock price.')
+  pieces = initialPieces()
+  statuses = ['alive', 'alive', 'alive']
+  highlight = null
+  render()
+  setNarrative('Board off-chain · three-house triangle chess. Settlement never follows stock price.')
 }
 
-function campGroup(h, pos) {
-  const pawns = [
-    { dx: -22, dy: 18 },
-    { dx: 22, dy: 18 },
-    { dx: 0, dy: 36 },
-  ]
+function setNarrative(text) {
+  if (narrativeEl) narrativeEl.textContent = text
+}
+
+function edgeLines() {
+  // Draw lines along constant i, j, or k
+  const n = 6
+  const segs = []
+  const at = (i, j, k) => LATTICE.find((p) => p.i === i && p.j === j && p.k === k)
+  for (let i = 0; i <= n; i++) {
+    for (let j = 0; j < n - i; j++) {
+      const a = at(i, j, n - i - j)
+      const b = at(i, j + 1, n - i - j - 1)
+      if (a && b) segs.push([a, b])
+    }
+  }
+  for (let j = 0; j <= n; j++) {
+    for (let i = 0; i < n - j; i++) {
+      const a = at(i, j, n - i - j)
+      const b = at(i + 1, j, n - i - j - 1)
+      if (a && b) segs.push([a, b])
+    }
+  }
+  for (let k = 0; k <= n; k++) {
+    for (let i = 0; i < n - k; i++) {
+      const j = n - k - i
+      const a = at(i, j, k)
+      const b = at(i + 1, j - 1, k)
+      if (a && b) segs.push([a, b])
+    }
+  }
+  return segs
+}
+
+function pieceDisc(x, y, house, label, opts = {}) {
+  const h = HOUSES[house]
+  const r = opts.r ?? 14
+  const dim = opts.dim ? ' opacity="0.28"' : ''
+  const check = opts.check ? ` class="piece-check"` : ''
   return `
-    <g class="camp" data-house="${h.id}" transform="translate(${pos.cx},${pos.cy})">
-      <circle class="camp-ring" r="42" fill="none" stroke="${h.color}" stroke-opacity="0.35" stroke-width="2"/>
-      <circle class="king" r="16" fill="${h.color}" filter="url(#softGlow)"/>
-      <text class="king-letter" text-anchor="middle" dominant-baseline="central" fill="#1a1510" font-size="14" font-weight="700">${h.short}</text>
-      ${pawns.map((p, idx) => `
-        <circle class="pawn" data-pawn="${idx}" cx="${p.dx}" cy="${p.dy}" r="6" fill="${h.color}" fill-opacity="0.75"/>
-      `).join('')}
-      <text class="camp-label" y="-52" text-anchor="middle" fill="${h.color}" font-size="13" font-weight="600">${h.name}</text>
-      <text class="camp-status" y="58" text-anchor="middle" fill="rgba(232,223,208,0.7)" font-size="11">alive</text>
+    <g transform="translate(${x},${y})"${dim}${check}>
+      <circle cy="1.6" r="${r}" fill="#3d2814" opacity="0.45"/>
+      <circle r="${r}" fill="url(#woodFace)"/>
+      <circle r="${r - 1}" fill="none" stroke="#8a6a3e" stroke-width="1.4"/>
+      <circle r="${r - 3.2}" fill="none" stroke="${h.rim}" stroke-width="1.1" opacity="0.85"/>
+      <text text-anchor="middle" dominant-baseline="central" y="0.5"
+        fill="${h.ink}" font-size="${r * 1.15}" font-weight="700" font-family="${FACE}">${label}</text>
     </g>
   `
 }
 
-export function setNarrative(text) {
-  if (narrativeEl) narrativeEl.textContent = text
+function campBadge(house, pos) {
+  const h = HOUSES[house]
+  const st = statuses[house]
+  return `
+    <g class="camp-badge" data-house="${house}" data-status="${st}" transform="translate(${pos.x},${pos.y})">
+      <rect x="-36" y="-11" width="72" height="22" rx="3"
+        fill="rgba(12,10,8,0.72)" stroke="${h.rim}" stroke-width="1.2"/>
+      <text text-anchor="middle" y="4" fill="${h.rim}" font-size="11" font-weight="600" font-family="${FACE}">${h.name}</text>
+      <text text-anchor="middle" y="18" fill="${st === 'eliminated' ? '#f0a0a0' : 'rgba(232,223,208,0.65)'}" font-size="9">${st}</text>
+    </g>
+  `
 }
 
-export function setStatuses(statuses) {
-  // statuses: 'alive' | 'check' | 'eliminated'
-  HOUSES.forEach((h, i) => {
-    const g = root?.querySelector(`.camp[data-house="${h.id}"]`)
-    if (!g) return
-    g.dataset.status = statuses[i]
-    const st = g.querySelector('.camp-status')
-    if (st) st.textContent = statuses[i]
-    g.classList.toggle('is-check', statuses[i] === 'check')
-    g.classList.toggle('is-eliminated', statuses[i] === 'eliminated')
-  })
+function render() {
+  if (!root) return
+  const segs = edgeLines()
+  const badgePos = [
+    { x: 210, y: 18 },
+    { x: 52, y: 378 },
+    { x: 368, y: 378 },
+  ]
+
+  root.innerHTML = `
+    <svg class="board-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Three-house triangular chess board">
+      <defs>
+        <linearGradient id="woodBoard" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#c9a66e"/>
+          <stop offset="45%" stop-color="#e4c898"/>
+          <stop offset="100%" stop-color="#a67c45"/>
+        </linearGradient>
+        <radialGradient id="woodFace" cx="32%" cy="28%" r="72%">
+          <stop offset="0%" stop-color="#fffdf6"/>
+          <stop offset="55%" stop-color="#f0e0c0"/>
+          <stop offset="100%" stop-color="#d4b480"/>
+        </radialGradient>
+        <filter id="boardShade" x="-5%" y="-5%" width="110%" height="115%">
+          <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#000" flood-opacity="0.45"/>
+        </filter>
+      </defs>
+
+      <polygon points="${V.map((p) => `${p.x},${p.y}`).join(' ')}"
+        fill="url(#woodBoard)" stroke="#5a3c1c" stroke-width="3" filter="url(#boardShade)"/>
+      <polygon points="${V.map((p) => `${p.x},${p.y}`).join(' ')}"
+        fill="none" stroke="#efe4c8" stroke-width="1.2" opacity="0.35"/>
+
+      ${segs.map(([a, b]) => `
+        <line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"
+          stroke="#5c4020" stroke-opacity="0.45" stroke-width="1"/>
+      `).join('')}
+
+      ${LATTICE.map((n) => `
+        <circle cx="${n.x}" cy="${n.y}" r="2.2" fill="#4a3218" opacity="0.55"/>
+      `).join('')}
+
+      ${highlight ? (() => {
+        const a = LATTICE[highlight.from]
+        const b = LATTICE[highlight.to]
+        return `
+          <line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"
+            stroke="#c0392b" stroke-width="3" stroke-opacity="0.85" stroke-dasharray="6 4"/>
+          <circle cx="${b.x}" cy="${b.y}" r="18" fill="rgba(192,57,43,0.22)" stroke="#c0392b" stroke-width="2"/>
+        `
+      })() : ''}
+
+      ${[...pieces.entries()].map(([nid, p]) => {
+        const n = LATTICE[nid]
+        const elim = statuses[p.house] === 'eliminated'
+        const check = statuses[p.house] === 'check' && p.label === 'K'
+        return pieceDisc(n.x, n.y, p.house, p.label, { dim: elim, check })
+      }).join('')}
+
+      ${HOUSES.map((h) => campBadge(h.id, badgePos[h.id])).join('')}
+    </svg>
+  `
+}
+
+export function setStatuses(next) {
+  statuses = next
+  render()
+}
+
+export function markEliminated(houseId) {
+  statuses = ['alive', 'alive', 'alive']
+  statuses[houseId] = 'eliminated'
+  // remove that house's king if still present
+  for (const [nid, p] of [...pieces.entries()]) {
+    if (p.house === houseId && p.label === 'K') pieces.delete(nid)
+  }
+  highlight = null
+  render()
 }
 
 function sleep(ms) {
   return new Promise((r) => setTimeout(r, ms))
 }
 
-/** Scripted 4-beat replay: Stark falls first (FirstEliminated). */
-export async function playMatch({ onBeat } = {}) {
+/** Scripted replay: Targaryen rook takes Stark king → FirstEliminated = Stark. */
+export async function playMatch() {
   if (playing) return { winningHouse: 0 }
   playing = true
   try {
-    setStatuses(['alive', 'alive', 'alive'])
-    setNarrative('Opening — Stark, Lannister, and Targaryen face the triangle.')
-    onBeat?.(0)
-    await sleep(900)
+    pieces = initialPieces()
+    statuses = ['alive', 'alive', 'alive']
+    highlight = null
+    render()
+    setNarrative('Opening — three houses on the triangle board.')
+    await sleep(800)
 
-    setStatuses(['check', 'alive', 'alive'])
-    setNarrative('Stark king under fire — check on the ice flank.')
-    onBeat?.(1)
+    // Find Stark K and a Targaryen R for the attack line
+    let starkK = null
+    let targR = null
+    for (const [nid, p] of pieces) {
+      if (p.house === 0 && p.label === 'K') starkK = nid
+      if (p.house === 2 && p.label === 'R' && targR == null) targR = nid
+    }
+
+    statuses = ['check', 'alive', 'alive']
+    highlight = starkK != null && targR != null ? { from: targR, to: starkK } : null
+    render()
+    setNarrative('Stark king under fire — check along the fire flank.')
     await sleep(1100)
 
-    setStatuses(['eliminated', 'alive', 'alive'])
+    if (starkK != null && targR != null) {
+      pieces.delete(starkK)
+      // move rook onto king's square
+      const rook = pieces.get(targR)
+      pieces.delete(targR)
+      if (rook) pieces.set(starkK, rook)
+    }
+    statuses = ['eliminated', 'alive', 'alive']
+    highlight = null
+    render()
     setNarrative('Stark eliminated first. Market: FirstEliminated → Stark. (Board only — not the ticker.)')
-    onBeat?.(2)
     await sleep(1000)
 
-    setStatuses(['eliminated', 'alive', 'alive'])
     setNarrative('Lannister and Targaryen still stand. Oracle may settle the spectator pool.')
-    onBeat?.(3)
     await sleep(400)
     return { winningHouse: 0 }
   } finally {
@@ -116,8 +288,4 @@ export async function playMatch({ onBeat } = {}) {
   }
 }
 
-export function markEliminated(houseId) {
-  const statuses = ['alive', 'alive', 'alive']
-  statuses[houseId] = 'eliminated'
-  setStatuses(statuses)
-}
+export { setNarrative }
