@@ -10,12 +10,21 @@ Ice & Fire three-house chess (**Stark / Lannister / Targaryen**) stays **off-cha
 
 Settlement follows the **board result only** — never stock price moves. Unlike TICKR-style “stocks as teams by ticker,” houses are match participants; the stock token is just stake currency (swap in any Base tokenized stock later).
 
+## Demo video
+
+<video src="https://rectinajh.github.io/counselors-table-stock-desk/demo.mp4" controls playsinline preload="metadata" width="100%" poster="https://rectinajh.github.io/counselors-table-stock-desk/demo-poster.jpg">
+  <a href="https://rectinajh.github.io/counselors-table-stock-desk/demo.html">Play demo video</a>
+</video>
+
+**[▶ Play on GitHub Pages](https://rectinajh.github.io/counselors-table-stock-desk/demo.html)** · [Download MP4](https://rectinajh.github.io/counselors-table-stock-desk/demo.mp4)
+
 ## Demo
 
 - Live UI: https://rectinajh.github.io/counselors-table-stock-desk/
 - **Judge path:** open the page → **Replay verified demo** (no deployer wallet). Optional: connect any wallet to mint / lock desk / route advisor fee.
 - Evidence: [`docs/evidence.json`](docs/evidence.json)
 - Network: **Base Sepolia** (`84532`)
+- Builder Code: `bc_cn1394js`
 
 | Contract | Address |
 |----------|---------|
