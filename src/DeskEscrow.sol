@@ -57,9 +57,7 @@ contract DeskEscrow {
     event Resigned(bytes32 indexed tableId, uint8 seatIdx);
     event ApprovalRequired(bytes32 indexed tableId, uint256 pot, uint256 autoLimit);
     event Approved(bytes32 indexed tableId, address by);
-    event Settled(
-        bytes32 indexed tableId, address winner, uint8 reason, uint256 commissionAmount, uint256[3] payouts
-    );
+    event Settled(bytes32 indexed tableId, address winner, uint8 reason, uint256 commissionAmount, uint256[3] payouts);
     event OracleUpdated(address indexed oracle);
     event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
 
@@ -217,11 +215,7 @@ contract DeskEscrow {
         return tables[tableId].payouts;
     }
 
-    function _winnerIndex(Table storage t, address winner, bool[3] calldata eliminated)
-        internal
-        view
-        returns (uint8)
-    {
+    function _winnerIndex(Table storage t, address winner, bool[3] calldata eliminated) internal view returns (uint8) {
         for (uint8 i = 0; i < 3; i++) {
             if (t.seats[i] == winner && t.deposited[i] && !eliminated[i]) return i;
         }

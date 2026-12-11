@@ -12,11 +12,9 @@ Settlement follows the **board result only** — never stock price moves. Unlike
 
 ## Demo video
 
-<video src="https://rectinajh.github.io/counselors-table-stock-desk/demo.mp4" controls playsinline preload="metadata" width="100%" poster="https://rectinajh.github.io/counselors-table-stock-desk/demo-poster.jpg">
-  <a href="https://rectinajh.github.io/counselors-table-stock-desk/demo.html">Play demo video</a>
-</video>
+https://github.com/user-attachments/assets/11338164-30c8-46db-86f6-8b070ed37882
 
-**[▶ Play on GitHub Pages](https://rectinajh.github.io/counselors-table-stock-desk/demo.html)** · [Download MP4](https://rectinajh.github.io/counselors-table-stock-desk/demo.mp4)
+[Pages player](https://rectinajh.github.io/counselors-table-stock-desk/demo.html) · [Download MP4](https://rectinajh.github.io/counselors-table-stock-desk/demo.mp4)
 
 ## Demo
 
