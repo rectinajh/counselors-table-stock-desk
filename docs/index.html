@@ -7,8 +7,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet" />
-    <script type="module" crossorigin src="./assets/index-Sz-L4ffp.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-DiU9eWJy.css">
+    <script type="module" crossorigin src="./assets/index-Bx7vQCGg.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DcOCEa0h.css">
   </head>
   <body>
     <div class="bg"></div>
@@ -22,50 +22,52 @@
         </p>
       </header>
 
-      <section class="panel" id="connect-panel">
-        <h2>Wallet</h2>
-        <p class="meta" id="network-line">Base Sepolia (84532)</p>
-        <button type="button" id="btn-connect">Connect MetaMask</button>
-        <p class="addr" id="addr"></p>
-        <p class="err" id="err"></p>
-      </section>
+      <nav class="steps" id="steps" aria-label="Demo steps">
+        <button type="button" class="step is-active" data-step="1"><span>1</span>Connect</button>
+        <button type="button" class="step" data-step="2"><span>2</span>Mint</button>
+        <button type="button" class="step" data-step="3"><span>3</span>Desk</button>
+        <button type="button" class="step" data-step="4"><span>4</span>Pool</button>
+        <button type="button" class="step" data-step="5"><span>5</span>Bets</button>
+        <button type="button" class="step" data-step="6"><span>6</span>Board</button>
+        <button type="button" class="step" data-step="7"><span>7</span>Claim</button>
+      </nav>
 
-      <section class="grid">
+      <div class="hero-compose">
+        <section class="panel board-panel">
+          <div class="board-head">
+            <h2>Ice &amp; Fire board</h2>
+            <p class="meta">Off-chain map · K marks the house king</p>
+          </div>
+          <div id="board" class="board-mount"></div>
+          <p id="board-narrative" class="board-narrative"></p>
+          <div class="row">
+            <button type="button" id="btn-play-board" class="ghost">Play match (local)</button>
+          </div>
+        </section>
+
+        <section class="panel action-panel">
+          <h2 id="step-title">1 · Connect wallet</h2>
+          <p class="meta" id="step-desc">Switch to Base Sepolia and connect MetaMask.</p>
+          <p class="meta" id="network-line">Chain 84532 · deployer can Run full demo</p>
+          <div class="row">
+            <button type="button" id="btn-primary">Connect MetaMask</button>
+            <button type="button" id="btn-full" class="ghost" disabled>Run full demo</button>
+          </div>
+          <p class="addr" id="addr"></p>
+          <p class="err" id="err"></p>
+          <pre id="progress" class="log"></pre>
+        </section>
+      </div>
+
+      <section class="grid status-grid">
         <article class="panel">
           <h2>Spectator pool</h2>
-          <p class="meta">Market: FirstEliminated · Houses 0/1/2</p>
-          <label>House
-            <select id="house">
-              <option value="0">Stark (0)</option>
-              <option value="1">Lannister (1)</option>
-              <option value="2">Targaryen (2)</option>
-            </select>
-          </label>
-          <label>Amount (mSTOCK)
-            <input id="bet-amt" type="number" min="1" value="10" />
-          </label>
-          <div class="row">
-            <button type="button" id="btn-mint">Mint demo stock</button>
-            <button type="button" id="btn-bet">Place bet</button>
-          </div>
-          <div class="row">
-            <button type="button" id="btn-open-pool">Open pool (owner)</button>
-            <button type="button" id="btn-settle-pool">Settle Stark first (oracle)</button>
-            <button type="button" id="btn-claim">Claim</button>
-          </div>
+          <p class="meta">FirstEliminated · same mSTOCK</p>
           <pre id="pool-info" class="log"></pre>
         </article>
-
         <article class="panel">
           <h2>Desk escrow</h2>
-          <p class="meta">Same mSTOCK · three seats · oracle-signed settle</p>
-          <label>Stake per seat
-            <input id="desk-stake" type="number" min="1" value="5" />
-          </label>
-          <div class="row">
-            <button type="button" id="btn-open-desk">Open table (owner)</button>
-            <button type="button" id="btn-deposit">Deposit my seat</button>
-          </div>
+          <p class="meta">Table fees in the same stock · lock only (no EIP-712 in browser)</p>
           <pre id="desk-info" class="log"></pre>
         </article>
       </section>
@@ -73,7 +75,7 @@
       <section class="panel">
         <h2>Contracts</h2>
         <pre id="addrs" class="log"></pre>
-        <p class="meta">Evidence: <a id="evidence-link" href="./evidence.json">evidence.json</a></p>
+        <p class="meta">Evidence: <a href="./evidence.json">evidence.json</a></p>
       </section>
     </main>
   </body>
