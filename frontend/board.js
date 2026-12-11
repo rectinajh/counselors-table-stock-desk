@@ -84,9 +84,9 @@ function render() {
     <svg class="board-svg" viewBox="${vx} ${vy} ${vw} ${vh}" role="img" aria-label="Ice and Fire circular three-house board">
       <defs>
         <radialGradient id="woodFace" cx="32%" cy="26%" r="70%">
-          <stop offset="0%" stop-color="#fffdf6"/>
-          <stop offset="55%" stop-color="#f0e0c0"/>
-          <stop offset="100%" stop-color="#d4b480"/>
+          <stop offset="0%" stop-color="#f2e4c8"/>
+          <stop offset="55%" stop-color="#d4b888"/>
+          <stop offset="100%" stop-color="#a88850"/>
         </radialGradient>
       </defs>
       ${BOARD_FACE}

@@ -270,7 +270,7 @@ h1 {
   isolation: isolate;
   border: 1px solid rgba(240, 230, 212, 0.12);
   background:
-    radial-gradient(ellipse at 50% 45%, rgba(40, 28, 18, 0.9), #080706 72%);
+    radial-gradient(ellipse at 50% 42%, #2a221a 0%, #17120e 55%, #100e0c 100%);
 }
 .board-mount::after {
   content: "";
