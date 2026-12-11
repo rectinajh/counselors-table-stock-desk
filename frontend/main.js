@@ -409,44 +409,49 @@ async function runReplay() {
   if (!evidence) throw new Error('evidence.json not loaded')
   replayMode = true
   isOwner = false
+  document.body.classList.add('is-replaying')
   clearLog()
   errEl.textContent = ''
   log('Replay verified demo — Base Sepolia evidence (no wallet)')
   log(`Track: ${evidence.track}`)
   log(evidence.notes || 'Board settles the market — never stock price.')
 
-  setStep(1)
-  await sleep(400)
-  log('1 · Connect skipped — using verified oracle txs')
+  try {
+    setStep(1)
+    await sleep(400)
+    log('1 · Connect skipped — using verified oracle txs')
 
-  setStep(2)
-  await sleep(350)
-  log('2 · Mint — MockStock stands in for Base tokenized equity')
+    setStep(2)
+    await sleep(350)
+    log('2 · Mint — MockStock stands in for Base tokenized equity')
 
-  setStep(3)
-  await sleep(350)
-  const f = flow()
-  log(`✓ openTable  ${TX(f.openTable)}`)
-  for (let i = 0; i < (f.deposits || []).length; i++) {
-    log(`✓ deposit seat ${i}  ${TX(f.deposits[i])}`)
+    setStep(3)
+    await sleep(350)
+    const f = flow()
+    log(`✓ openTable  ${TX(f.openTable)}`)
+    for (let i = 0; i < (f.deposits || []).length; i++) {
+      log(`✓ deposit seat ${i}  ${TX(f.deposits[i])}`)
+    }
+    log('Same mSTOCK locks desk fees.')
+
+    setStep(4)
+    await sleep(400)
+    showEvidenceStep(4)
+
+    setStep(5)
+    await sleep(400)
+    showEvidenceStep(5)
+
+    setStep(6)
+    await showBoardSettleEvidence()
+
+    setStep(7)
+    await sleep(300)
+    showEvidenceStep(7)
+    showVerifiedPanels()
+  } finally {
+    document.body.classList.remove('is-replaying')
   }
-  log('Same mSTOCK locks desk fees.')
-
-  setStep(4)
-  await sleep(400)
-  showEvidenceStep(4)
-
-  setStep(5)
-  await sleep(400)
-  showEvidenceStep(5)
-
-  setStep(6)
-  await showBoardSettleEvidence()
-
-  setStep(7)
-  await sleep(300)
-  showEvidenceStep(7)
-  showVerifiedPanels()
 }
 
 async function runStep() {
