@@ -1,5 +1,6 @@
 {
   "chainId": 84532,
+  "builderCode": "bc_cn1394js",
   "MockStock": "0x9Cbe0de60e325347bfCE7517410B8728eA78b3cA",
   "SpectatorPool": "0x07215B977D8636A273b0Cb3eCc5915329A3534f0",
   "DeskEscrow": "0x844CC7FB86732287896a184A0eCeeEB035C08758",

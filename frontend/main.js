@@ -1,5 +1,6 @@
 import { BrowserProvider, Contract, id, parseEther, formatEther } from 'ethers'
 import { mountBoard, playMatch, markEliminated, setNarrative } from './board.js'
+import { BUILDER_CODE, sendAttributed } from './builderAttribution.js'
 
 const HOUSES = ['Stark', 'Lannister', 'Targaryen']
 const TX = (hash) => `https://sepolia.basescan.org/tx/${hash}`
@@ -194,7 +195,14 @@ function showVerifiedPanels() {
 async function loadAddresses() {
   const res = await fetch('./addresses.json')
   addresses = await res.json()
+  addresses.builderCode = addresses.builderCode || BUILDER_CODE
   addrsEl.textContent = JSON.stringify(addresses, null, 2)
+}
+
+/** Contract write with ERC-8021 Builder Code suffix. */
+async function sendTx(contract, method, args, label) {
+  const tx = await sendAttributed(signer, contract, method, args)
+  return waitTx(tx, label)
 }
 
 async function loadEvidence() {
@@ -295,21 +303,22 @@ async function waitTx(tx, label) {
 }
 
 async function doMint() {
-  const tx = await stock.mint(me, parseEther('1000'))
-  await waitTx(tx, 'mint')
+  await sendTx(stock, 'mint', [me, parseEther('1000')], 'mint')
   setStep(3)
 }
 
 async function doDesk() {
   tableId = id(`table-${Date.now()}`)
   const stake = parseEther('5')
-  const txOpen = await desk.openTable(tableId, [me, me, me], stake, parseEther('1000000'), 500, me)
-  await waitTx(txOpen, 'openTable')
-  const a1 = await stock.approve(addresses.DeskEscrow, parseEther('20'))
-  await waitTx(a1, 'approve desk')
+  await sendTx(
+    desk,
+    'openTable',
+    [tableId, [me, me, me], stake, parseEther('1000000'), 500, me],
+    'openTable',
+  )
+  await sendTx(stock, 'approve', [addresses.DeskEscrow, parseEther('20')], 'approve desk')
   for (let i = 0; i < 3; i++) {
-    const tx = await desk.deposit(tableId, i)
-    await waitTx(tx, `deposit seat ${i}`)
+    await sendTx(desk, 'deposit', [tableId, i], `deposit seat ${i}`)
   }
   await refresh()
   setStep(4)
@@ -320,17 +329,14 @@ async function doAdvisorRoute() {
   if (!router || !stock) throw new Error('Connect wallet first')
   const amount = parseEther('1')
   const note = id('advisor-fee-demo')
-  const a = await stock.approve(addresses.AdvisorStockRouter, amount)
-  await waitTx(a, 'approve advisor router')
-  const tx = await router.routeFee(me, amount, note)
-  await waitTx(tx, 'routeFee (advisor → stock)')
+  await sendTx(stock, 'approve', [addresses.AdvisorStockRouter, amount], 'approve advisor router')
+  await sendTx(router, 'routeFee', [me, amount, note], 'routeFee (advisor → stock)')
   log('AdvisorStockRouter: thin fee route — not the Agentic pitch.')
 }
 
 async function doOpenPool() {
   poolId = id(`demo-${Date.now()}`)
-  const tx = await pool.openPool(poolId, 0)
-  await waitTx(tx, 'openPool FirstEliminated')
+  await sendTx(pool, 'openPool', [poolId, 0], 'openPool FirstEliminated')
   await refresh()
   setStep(5)
 }
@@ -338,12 +344,9 @@ async function doOpenPool() {
 async function doBets() {
   const amtStark = parseEther('10')
   const amtLan = parseEther('5')
-  const a1 = await stock.approve(addresses.SpectatorPool, amtStark + amtLan)
-  await waitTx(a1, 'approve pool')
-  const t1 = await pool.placeBet(poolId, 0, amtStark)
-  await waitTx(t1, 'bet Stark 10')
-  const t2 = await pool.placeBet(poolId, 1, amtLan)
-  await waitTx(t2, 'bet Lannister 5')
+  await sendTx(stock, 'approve', [addresses.SpectatorPool, amtStark + amtLan], 'approve pool')
+  await sendTx(pool, 'placeBet', [poolId, 0, amtStark], 'bet Stark 10')
+  await sendTx(pool, 'placeBet', [poolId, 1, amtLan], 'bet Lannister 5')
   await refresh()
   setStep(6)
 }
@@ -351,16 +354,14 @@ async function doBets() {
 async function doBoardAndSettle() {
   setNarrative('Playing off-chain match…')
   const { winningHouse } = await playMatch()
-  const tx = await pool.settle(poolId, winningHouse)
-  await waitTx(tx, `settle FirstEliminated=${HOUSES[winningHouse]}`)
+  await sendTx(pool, 'settle', [poolId, winningHouse], `settle FirstEliminated=${HOUSES[winningHouse]}`)
   markEliminated(winningHouse)
   await refresh()
   setStep(7)
 }
 
 async function doClaim() {
-  const tx = await pool.claim(poolId)
-  await waitTx(tx, 'claim')
+  await sendTx(pool, 'claim', [poolId], 'claim')
   await refresh()
   setNarrative('Claimed. Same stock token paid spectators — board decided the market, not price.')
   log('Demo complete.')
