@@ -13,7 +13,7 @@ Deadline: **2026-12-12 23:59 UTC**
 ## You must do
 
 1. **Loom** (~2 min) on Pages:
-   - Show triangle board (Play match local works without wallet).
+   - Show circular Sanren board (Play match local works without wallet).
    - Connect **deployer** wallet (Base Sepolia) → click **Run full demo** (mint → desk lock → open pool → bets → board + settle → claim).
    - Or walk steps 1–7; flash BaseScan links in the progress log / evidence.
 2. **X post**: public video + tag **`@buildonbase`**.
