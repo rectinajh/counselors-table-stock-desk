@@ -106,13 +106,15 @@ h1 {
 .board-panel { margin-bottom: 0; }
 .board-head h2 { margin-bottom: 0.15rem; }
 .board-mount {
-  margin: 0.35rem 0 0.5rem;
+  margin: 0.15rem 0 0.35rem;
+  overflow: visible;
 }
 .board-svg {
   width: 100%;
   height: auto;
   display: block;
-  max-height: 420px;
+  max-height: 460px;
+  overflow: visible;
 }
 .board-narrative {
   min-height: 2.6em;
