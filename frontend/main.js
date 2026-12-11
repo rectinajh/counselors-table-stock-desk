@@ -541,9 +541,14 @@ btnConnectHero.onclick = () => {
   setStep(1)
   runStep()
 }
-document.getElementById('btn-play-board').onclick = () => {
-  playMatch().catch(showErr)
+function wirePlayBoard(el) {
+  if (!el) return
+  el.onclick = () => {
+    playMatch().catch(showErr)
+  }
 }
+wirePlayBoard(document.getElementById('btn-play-board'))
+wirePlayBoard(document.getElementById('btn-play-board-hero'))
 
 document.querySelectorAll('.step').forEach((el) => {
   el.onclick = () => {

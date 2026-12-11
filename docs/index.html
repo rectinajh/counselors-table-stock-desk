@@ -11,8 +11,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
-    <script type="module" crossorigin src="./assets/index-DH2uFQAj.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-Do9ix95b.css">
+    <script type="module" crossorigin src="./assets/index-CmnA8z0H.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-B6Ev2pp_.css">
   </head>
   <body>
     <div class="bg" aria-hidden="true"></div>
@@ -20,30 +20,65 @@
       <header>
         <p class="eyebrow">Base · Programmable Stock Markets · Sepolia</p>
         <h1>Counselor's Table <em class="brand-sub">— Stock Desk</em></h1>
+        <p class="hook" id="hook">Settlement follows the board — never the ticker.</p>
         <p class="lede">
-          Stark, Lannister, and Targaryen play off-chain. Spectators lock one tokenized stock into the prize pool;
-          the same stock locks table fees. Settlement follows the board — never the ticker.
+          Three houses play off-chain. Spectators stake one tokenized stock. The same stock locks desk fees.
+          Winners are paid from the pot when the match result lands on-chain.
         </p>
-        <ul class="innovations" aria-label="Innovation highlights">
-          <li><strong>Board-settled</strong> prediction market — oracle follows the match, not price</li>
-          <li><strong>Same stock, dual use</strong> — spectator pot + desk escrow collateral</li>
-          <li><strong>Swap-ready stake</strong> — MockStock stands in for any Base tokenized equity</li>
-        </ul>
-        <p class="contrast">
-          Unlike ticker-as-team markets: houses are match participants; the stock token is only stake currency.
-        </p>
-        <div class="row hero-cta">
-          <button type="button" id="btn-replay">Replay verified demo</button>
-          <button type="button" id="btn-connect-hero" class="ghost">Connect wallet</button>
-        </div>
-        <p class="meta hero-hint">
-          Judges: zero wallet needed for the verified loop. Optional wallet: mint, lock desk fees, route advisor fee.
-        </p>
-        <ol class="how-run" aria-label="How to run">
-          <li><strong>Replay verified demo</strong> — full Sepolia loop, no wallet</li>
-          <li><strong>Play match (local)</strong> — watch Targaryen rook take Stark king</li>
-          <li><strong>Optional wallet</strong> — Connect → Mint → Desk → Route advisor fee</li>
-        </ol>
+
+        <section class="judge-start" aria-label="Start here for judges">
+          <div class="judge-start-head">
+            <p class="judge-kicker">Judges · start here</p>
+            <p class="judge-sub">No wallet required for the verified loop</p>
+          </div>
+          <ol class="play-flow">
+            <li class="play-step play-step-primary">
+              <span class="play-num">1</span>
+              <div class="play-body">
+                <strong>Press Replay</strong>
+                <span>Runs mint → desk → pool → bets → board settle → claim with BaseScan proof</span>
+                <button type="button" id="btn-replay">Replay verified demo</button>
+              </div>
+            </li>
+            <li class="play-step">
+              <span class="play-num">2</span>
+              <div class="play-body">
+                <strong>Watch the board</strong>
+                <span>Targaryen rook takes Stark king → FirstEliminated = Stark</span>
+                <button type="button" id="btn-play-board-hero" class="ghost">Play match (local)</button>
+              </div>
+            </li>
+            <li class="play-step">
+              <span class="play-num">3</span>
+              <div class="play-body">
+                <strong>Optional wallet</strong>
+                <span>Connect → Mint → Desk lock → Route advisor fee</span>
+                <button type="button" id="btn-connect-hero" class="ghost">Connect wallet</button>
+              </div>
+            </li>
+          </ol>
+        </section>
+
+        <section class="innov-block" aria-label="Innovation highlights">
+          <p class="innov-kicker">Why this is a new stock-market primitive</p>
+          <ul class="innovations">
+            <li>
+              <span class="innov-tag">01</span>
+              <strong>Board-settled market</strong>
+              <span>Prediction pool collateralized in tokenized stock; oracle follows the match, not price feeds</span>
+            </li>
+            <li>
+              <span class="innov-tag">02</span>
+              <strong>Same stock, dual use</strong>
+              <span>One ERC-20 funds spectator pot + desk escrow — infrastructure, not ticker-as-team</span>
+            </li>
+            <li>
+              <span class="innov-tag">03</span>
+              <strong>Swap-ready stake</strong>
+              <span>MockStock is the demo stand-in; swap any Base tokenized equity later</span>
+            </li>
+          </ul>
+        </section>
       </header>
 
       <nav class="steps" id="steps" aria-label="Demo steps">
@@ -78,7 +113,7 @@
             </ul>
             <p class="meta piece-note">
               Badges <b>S / L / T</b> = Stark / Lannister / Targaryen.
-              Demo script: Targaryen <b>R</b> takes Stark <b>K</b> → FirstEliminated = Stark (board only, not ticker).
+              Script: Targaryen <b>R</b> takes Stark <b>K</b> → FirstEliminated = Stark.
             </p>
           </div>
           <div class="row">
@@ -87,8 +122,9 @@
         </section>
 
         <section class="panel action-panel">
+          <p class="action-kicker">Live controls · wallet optional</p>
           <h2 id="step-title">1 · Connect wallet</h2>
-          <p class="meta" id="step-desc">Or skip wallet and use Replay verified demo above.</p>
+          <p class="meta" id="step-desc">Judges: use Replay above. Wallet only for mint / desk / advisor.</p>
           <p class="meta" id="network-line">Chain 84532 · verified txs in evidence.json</p>
           <div class="row">
             <button type="button" id="btn-primary">Connect MetaMask</button>
