@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Counselor's Table — Stock Desk (Base)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <div class="bg"></div>
+    <main>
+      <header>
+        <p class="eyebrow">Base · Programmable Stock Markets · Sepolia</p>
+        <h1>Counselor's Table — Stock Desk</h1>
+        <p class="lede">
+          Stark, Lannister, and Targaryen play off-chain. Spectators lock one tokenized stock into the prize pool;
+          the same stock locks table fees. Settlement follows the board — never the ticker.
+        </p>
+      </header>
+
+      <section class="panel" id="connect-panel">
+        <h2>Wallet</h2>
+        <p class="meta" id="network-line">Base Sepolia (84532)</p>
+        <button type="button" id="btn-connect">Connect MetaMask</button>
+        <p class="addr" id="addr"></p>
+        <p class="err" id="err"></p>
+      </section>
+
+      <section class="grid">
+        <article class="panel">
+          <h2>Spectator pool</h2>
+          <p class="meta">Market: FirstEliminated · Houses 0/1/2</p>
+          <label>House
+            <select id="house">
+              <option value="0">Stark (0)</option>
+              <option value="1">Lannister (1)</option>
+              <option value="2">Targaryen (2)</option>
+            </select>
+          </label>
+          <label>Amount (mSTOCK)
+            <input id="bet-amt" type="number" min="1" value="10" />
+          </label>
+          <div class="row">
+            <button type="button" id="btn-mint">Mint demo stock</button>
+            <button type="button" id="btn-bet">Place bet</button>
+          </div>
+          <div class="row">
+            <button type="button" id="btn-open-pool">Open pool (owner)</button>
+            <button type="button" id="btn-settle-pool">Settle Stark first (oracle)</button>
+            <button type="button" id="btn-claim">Claim</button>
+          </div>
+          <pre id="pool-info" class="log"></pre>
+        </article>
+
+        <article class="panel">
+          <h2>Desk escrow</h2>
+          <p class="meta">Same mSTOCK · three seats · oracle-signed settle</p>
+          <label>Stake per seat
+            <input id="desk-stake" type="number" min="1" value="5" />
+          </label>
+          <div class="row">
+            <button type="button" id="btn-open-desk">Open table (owner)</button>
+            <button type="button" id="btn-deposit">Deposit my seat</button>
+          </div>
+          <pre id="desk-info" class="log"></pre>
+        </article>
+      </section>
+
+      <section class="panel">
+        <h2>Contracts</h2>
+        <pre id="addrs" class="log"></pre>
+        <p class="meta">Evidence: <a id="evidence-link" href="./evidence.json">evidence.json</a></p>
+      </section>
+    </main>
+    <script type="module" src="/main.js"></script>
+  </body>
+</html>

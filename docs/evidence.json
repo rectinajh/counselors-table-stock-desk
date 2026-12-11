@@ -1,0 +1,51 @@
+{
+  "hackathon": "Base Stocks Maxxing 2026",
+  "track": "Programmable Stock Markets",
+  "narrative": "Ice & Fire \u2014 Stark / Lannister / Targaryen; one MockStock ERC-20 as stake currency; board off-chain",
+  "network": "Base Sepolia",
+  "chainId": 84532,
+  "deployer": "0x2467cCc560323C3aF7CC91a17ee9CFF6500dcdA7",
+  "oracle": "0x2467cCc560323C3aF7CC91a17ee9CFF6500dcdA7",
+  "contracts": {
+    "MockStock": "0x9Cbe0de60e325347bfCE7517410B8728eA78b3cA",
+    "SpectatorPool": "0x07215B977D8636A273b0Cb3eCc5915329A3534f0",
+    "DeskEscrow": "0x844CC7FB86732287896a184A0eCeeEB035C08758",
+    "AdvisorStockRouter": "0x2E8F7858e2e29ffA49D40fCd112DD67b5dD088cB"
+  },
+  "explorers": {
+    "MockStock": "https://sepolia.basescan.org/address/0x9Cbe0de60e325347bfCE7517410B8728eA78b3cA",
+    "SpectatorPool": "https://sepolia.basescan.org/address/0x07215B977D8636A273b0Cb3eCc5915329A3534f0",
+    "DeskEscrow": "https://sepolia.basescan.org/address/0x844CC7FB86732287896a184A0eCeeEB035C08758",
+    "AdvisorStockRouter": "https://sepolia.basescan.org/address/0x2E8F7858e2e29ffA49D40fCd112DD67b5dD088cB"
+  },
+  "broadcast": "broadcast/Deploy.s.sol/84532/run-latest.json",
+  "notes": "Settlement follows chess match result only \u2014 never stock price. Same stock token for spectator bets and desk fees.",
+  "deployTxs": [
+    "0x992b528642f3ead026981f0ea2bd4ac5937800a73a7198df5c2bafb041abf7d2",
+    "0x70919b1035cec132c87c2d0efb019306a221d2bb9300db7c39ebdd0aa91bdbfe",
+    "0x8361ee6ed2c42eb42bad23858d6d8213c98b888a04d92c8b25aa7c5373198a4e",
+    "0x416a573dc9a7962aadc62e59d836b2ef6292dd42f431ef7138082ae5685bed47",
+    "0x1d55afaa3c6f631b6d53cc0a3e027aaf77f80cf84e0bb0474dd79c6a7d3486e7"
+  ],
+  "basescanTx": [
+    "https://sepolia.basescan.org/tx/0x992b528642f3ead026981f0ea2bd4ac5937800a73a7198df5c2bafb041abf7d2",
+    "https://sepolia.basescan.org/tx/0x70919b1035cec132c87c2d0efb019306a221d2bb9300db7c39ebdd0aa91bdbfe",
+    "https://sepolia.basescan.org/tx/0x8361ee6ed2c42eb42bad23858d6d8213c98b888a04d92c8b25aa7c5373198a4e",
+    "https://sepolia.basescan.org/tx/0x416a573dc9a7962aadc62e59d836b2ef6292dd42f431ef7138082ae5685bed47",
+    "https://sepolia.basescan.org/tx/0x1d55afaa3c6f631b6d53cc0a3e027aaf77f80cf84e0bb0474dd79c6a7d3486e7"
+  ],
+  "demoFlow": {
+    "openPool": "0x5a2638537121ab9bbcde80a7edd86655387294e2dcdb139d2814850bb43ebdc7",
+    "approvePool": "0x53afc39d07f3ca9bf9cc8b417d53d1cc5be55c4d4519a0913f9c23bc4df91a97",
+    "betStark": "0x225a4b722dc0ecac182ca5579616bfaef5ad29a172b9174e371063cc85aa141b",
+    "betLannister": "0xfd6a6135b4449a14d626b44d310c11d4f3a05f5bcebb136ba2a0e810e7a1d963",
+    "settle": "0x1924c1f2309a069361d2e8acafc5d7d00e5120397e9b623ca2147fe68604a701",
+    "claim": "0xec6fa6534c90868bbaf2f22d2e1548e67fcc0a45c79200fe490264e654f1f829",
+    "openTable": "0xa683e28617a281fc4483cd911c89300bc24761b7cd6a138f4182dd91a652c60c",
+    "deposits": [
+      "0xe2e2103578680b9bba5e2c3c0e78fb05f556f61a3f4c3dd0d489cd0968a5487d",
+      "0x41dbe347ab4d9e1a898e8277ce0cbb67062cbc93a67eee5d632fd76973c50895",
+      "0x48543c3864c631d319706b47047faa7dd266c292998b389abbf69b57ea3075ac"
+    ]
+  }
+}

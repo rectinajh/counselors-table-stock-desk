@@ -1,0 +1,22 @@
+# Compiler files
+cache/
+out/
+
+# Commonly ignored directories
+.logs/
+.ignore/
+
+# Ignores development broadcast logs
+!/broadcast
+/broadcast/*/31337/
+/broadcast/**/dry-run/
+
+# Frontend deps / local build (committed site lives in docs/ for Pages)
+frontend/node_modules/
+frontend/dist/
+
+# Dotenv file
+.env
+.env.*
+!.env.example
+
