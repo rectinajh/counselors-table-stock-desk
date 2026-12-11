@@ -85,7 +85,11 @@ let tableId = id(`table-${Date.now()}`)
 let busy = false
 const txLog = []
 
-mountBoard(document.getElementById('board'), document.getElementById('board-narrative'))
+mountBoard(
+  document.getElementById('board'),
+  document.getElementById('board-narrative'),
+  document.getElementById('board-status'),
+)
 
 function showErr(e) {
   console.error(e)

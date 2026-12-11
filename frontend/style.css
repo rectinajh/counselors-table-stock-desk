@@ -106,16 +106,38 @@ h1 {
 .board-panel { margin-bottom: 0; }
 .board-head h2 { margin-bottom: 0.15rem; }
 .board-mount {
-  margin: 0.15rem 0 0.35rem;
-  overflow: visible;
+  margin: 0.15rem 0 0.25rem;
+  overflow: hidden;
+  border-radius: 4px;
 }
 .board-svg {
   width: 100%;
   height: auto;
   display: block;
-  max-height: min(520px, 92vw);
-  overflow: visible;
-  background: radial-gradient(circle at 50% 46%, #1a1510 0%, transparent 70%);
+  max-height: min(540px, 94vw);
+  background: #0d0b09;
+}
+.board-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.35rem 0 0.25rem;
+}
+.house-chip {
+  font-size: 0.78rem;
+  padding: 0.25rem 0.55rem;
+  border: 1px solid var(--ink);
+  border-radius: 3px;
+  color: var(--paper);
+  background: rgba(0,0,0,0.35);
+}
+.house-chip b { color: var(--ink); margin-right: 0.25rem; }
+.house-chip[data-status="eliminated"] {
+  opacity: 0.55;
+  text-decoration: line-through;
+}
+.house-chip[data-status="check"] {
+  box-shadow: 0 0 0 1px rgba(232, 176, 96, 0.6);
 }
 .board-narrative {
   min-height: 2.6em;
